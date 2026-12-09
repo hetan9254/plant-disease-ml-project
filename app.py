@@ -28,8 +28,9 @@ from database import (
 from diseases_data import DISEASES, PLANTVILLAGE_META
 
 BASE_DIR = Path(__file__).resolve().parent
-DEFAULT_DB_PATH = BASE_DIR / "data" / "plantcare.db"
-MODELS_DIR = BASE_DIR / "models"
+IS_VERCEL = bool(os.environ.get("VERCEL"))
+DEFAULT_DB_PATH = Path("/tmp/plantcare.db") if IS_VERCEL else BASE_DIR / "data" / "plantcare.db"
+MODELS_DIR = Path("/tmp/models") if IS_VERCEL else BASE_DIR / "models"
 SAVED_MODEL_FILE = MODELS_DIR / "plant-care.json"
 MAX_IMAGE_BYTES = 5 * 1024 * 1024
 ALLOWED_CONTENT_TYPES = {"image/jpeg", "image/jpg", "image/png"}
@@ -38,7 +39,7 @@ ALLOWED_CONTENT_TYPES = {"image/jpeg", "image/jpg", "image/png"}
 def create_app(db_path: Path | None = None, models_dir: Path | None = None) -> Starlette:
     """Create and configure the Starlette full-stack application."""
     resolved_db = Path(db_path or os.environ.get("PLANTCARE_DB") or DEFAULT_DB_PATH)
-    resolved_models = Path(models_dir or MODELS_DIR)
+    resolved_models = Path(models_dir or os.environ.get("PLANTCARE_MODELS_DIR") or MODELS_DIR)
     resolved_model_file = resolved_models / "plant-care.json"
     init_db(resolved_db)
 
