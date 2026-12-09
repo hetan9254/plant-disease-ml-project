@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PlantCare AI – Full-Stack Plant Disease Detection</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.447.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            leaf: { 50: '#f1f8f2', 100: '#dcefdf', 200: '#bbdfc1', 300: '#8cc895', 400: '#5aab68', 500: '#378f4a', 600: '#27743a', 700: '#215c31', 800: '#1d4a2a', 900: '#173c24' },
+            cream: { 50: '#fdfcf7', 100: '#f8f5ea', 200: '#efe9d4' },
+            bark: '#2b3a2f'
+          },
+          fontFamily: {
+            display: ['"Bricolage Grotesque"', 'system-ui', 'sans-serif'],
+            sans: ['Figtree', 'system-ui', 'sans-serif']
+          },
+          boxShadow: {
+            soft: '0 10px 30px -12px rgba(33,92,49,.18)',
+            lift: '0 24px 50px -20px rgba(33,92,49,.30)'
+          },
+          keyframes: {
+            rise: { '0%': { opacity: 0, transform: 'translateY(14px)' }, '100%': { opacity: 1, transform: 'none' } },
+            sway: { '0%,100%': { transform: 'rotate(-2deg)' }, '50%': { transform: 'rotate(2deg)' } },
+            scan: { '0%': { top: '0%' }, '100%': { top: '100%' } }
+          },
+          animation: {
+            rise: 'rise .6s ease-out both',
+            sway: 'sway 6s ease-in-out infinite',
+            scan: 'scan 1.6s ease-in-out infinite alternate'
+          }
+        }
+      }
+    };
+  </script>
+  <style type="text/tailwindcss">
+    @layer base {
+      body { @apply bg-cream-50 font-sans text-bark antialiased; }
+      h1,h2,h3,h4 { @apply font-display tracking-tight text-leaf-900; }
+      :focus-visible { @apply outline-none ring-2 ring-leaf-500 ring-offset-2; }
+      svg.lucide { display: inline-block; }
+    }
+    @layer components {
+      .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 font-semibold transition duration-200 disabled:cursor-not-allowed disabled:opacity-50; }
+      .btn-primary { @apply btn bg-leaf-600 text-white shadow-soft hover:-translate-y-0.5 hover:bg-leaf-700 hover:shadow-lift; }
+      .btn-secondary { @apply btn border border-leaf-200 bg-white text-leaf-800 hover:border-leaf-400 hover:bg-leaf-50; }
+      .card { @apply rounded-3xl border border-leaf-100 bg-white p-6 shadow-soft; }
+      .card-hover { @apply transition duration-300 hover:-translate-y-1 hover:shadow-lift; }
+      .input { @apply w-full rounded-2xl border border-leaf-200 bg-white px-4 py-3 outline-none transition focus:border-leaf-500; }
+      .wrap { @apply mx-auto w-full max-w-6xl px-5 sm:px-8; }
+      .dot { @apply mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-leaf-500; }
+    }
+  </style>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body class="flex min-h-screen flex-col">
+  <div id="app" class="flex min-h-screen flex-col"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+/* Custom fallback styles alongside Tailwind utility classes */
+html {
+  scroll-behavior: smooth;
+}
+
+svg.lucide {
+  vertical-align: middle;
+}
