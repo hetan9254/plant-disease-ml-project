@@ -16,6 +16,9 @@ let PLANTVILLAGE_META = {};
 
 const TF_MODEL_URL = 'indexeddb://plantcare-tfjs-model';
 const TF_META_KEY = 'plantcare_tfjs_meta_v1';
+const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
+const IMAGE_EXT_RE = /\.(jpe?g|png|webp|gif|bmp|heic|heif|avif)$/i;
+const IMAGE_ACCEPT = 'image/*,.jpg,.jpeg,.png,.webp,.heic,.heif';
 const PRETRAINED_MODEL_ID = 'onnx-community/mobilenet_v2_1.0_224-plant-disease-identification-ONNX';
 
 const AI = {
@@ -178,7 +181,7 @@ function loadImageEl(src) {
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.onload = () => res(img);
-    img.onerror = () => rej(new Error('Could not decode image.'));
+    img.onerror = () => rej(new Error('Your browser could not read this image. Try a JPG or PNG (on iPhone, set Camera > Formats to "Most Compatible").'));
     img.src = src;
   });
 }
@@ -216,8 +219,11 @@ async function exportTrainedModelFile() {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = 'plant-care.json';
+  a.rel = 'noopener';
+  a.style.display = 'none';
+  document.body.appendChild(a);
   a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
 }
 async function importTrainedModelFile(file) {
   if (!file) return;
@@ -422,8 +428,12 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const ic = (n, s=18, extra='') => `<i data-lucide="${n}" class="${extra}" style="width:${s}px;height:${s}px"></i>`;
 const lis = a => a.map(t => `<li class="flex gap-2"><span class="dot"></span>${esc(t)}</li>`).join('');
 function validate(f) {
-  if (!['image/jpeg','image/png'].includes(f.type)) return 'Unsupported file. Upload a JPG, JPEG or PNG image.';
-  if (f.size > 5*1024*1024) return 'That file is too large. Keep it under 5 MB.';
+  if (!f) return 'No file selected.';
+  const type = String(f.type || '').toLowerCase();
+  const byType = type.startsWith('image/');
+  const byExt = IMAGE_EXT_RE.test(String(f.name || ''));
+  if (!byType && !byExt) return 'Unsupported file. Upload a photo (JPG, PNG, WebP or HEIC).';
+  if (f.size > MAX_UPLOAD_BYTES) return 'That file is too large. Keep it under 25 MB.';
   return null;
 }
 function thumb(file, max=240) {
@@ -572,9 +582,10 @@ function detect() {
 
   const body = !S.preview ? `<div id="drop" role="button" tabindex="0" class="flex cursor-pointer flex-col items-center justify-center gap-4 rounded-3xl border-2 border-dashed border-leaf-300 bg-leaf-50 px-6 py-16 text-center transition hover:border-leaf-500 hover:bg-leaf-100/60">
       <span class="grid h-16 w-16 place-items-center rounded-2xl bg-white text-leaf-600 shadow-soft">${ic('upload-cloud',30)}</span>
-      <div><p class="font-display text-xl font-bold text-leaf-900">Drop a fruit or vegetable leaf photo here</p><p class="mt-1 text-sm text-bark/70">JPG, JPEG or PNG, up to 5 MB. One clear leaf works best.</p></div>
-      <div class="flex flex-wrap justify-center gap-2"><span class="btn-secondary !py-2 text-sm">${ic('image-plus',16)} Browse files</span><button id="sampleLeafBtn" type="button" class="btn-secondary !py-2 text-sm">${ic('sparkles',16)} Try sample leaf</button></div></div>
-    <input id="file" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" class="hidden"/>`
+      <div><p class="font-display text-xl font-bold text-leaf-900">Drop a fruit or vegetable leaf photo here</p><p class="mt-1 text-sm text-bark/70">JPG, PNG, WebP or HEIC, up to 25 MB. One clear leaf works best.</p></div>
+      <div class="flex flex-wrap justify-center gap-2"><span class="btn-secondary !py-2 text-sm">${ic('image-plus',16)} Browse files</span><button id="cameraBtn" type="button" class="btn-secondary !py-2 text-sm">${ic('camera',16)} Take photo</button><button id="sampleLeafBtn" type="button" class="btn-secondary !py-2 text-sm">${ic('sparkles',16)} Try sample leaf</button></div></div>
+    <input id="file" type="file" accept="${IMAGE_ACCEPT}" class="hidden"/>
+    <input id="cameraInput" type="file" accept="image/*" capture="environment" class="hidden" aria-label="Take a photo of a leaf"/>`
   : `<div class="card grid gap-6 md:grid-cols-[320px_1fr] md:items-center"><div class="relative overflow-hidden rounded-2xl"><img src="${S.preview}" alt="Leaf preview" class="h-72 w-full object-cover"/>
       ${loading ? '<div class="absolute inset-0 bg-leaf-900/30"><div class="absolute inset-x-0 h-1 animate-scan bg-white shadow-[0_0_20px_6px_rgba(255,255,255,.8)]"></div></div>' : ''}</div>
       <div class="space-y-4"><div><p class="font-semibold">${esc(S.file.name)}</p><p class="text-sm text-bark/60">${(S.file.size/1024).toFixed(0)} KB</p></div>
@@ -619,7 +630,7 @@ function train() {
         <span class="text-leaf-700">${ic('image-plus',22)}</span>
         <span class="text-sm font-semibold text-leaf-900">Drop or browse ${esc(c.disease)} leaf photos</span>
         <span class="text-xs text-bark/60">Select multiple JPG or PNG images (2 minimum, 5+ recommended)</span>
-        <input data-file-cls="${idx}" type="file" multiple accept=".jpg,.jpeg,.png,image/jpeg,image/png" class="hidden" ${S.trainState==='training'?'disabled':''}/>
+        <input data-file-cls="${idx}" type="file" multiple accept="${IMAGE_ACCEPT}" class="hidden" ${S.trainState==='training'?'disabled':''}/>
       </label>
 
       ${c.images.length ? `<div class="grid grid-cols-5 gap-2 sm:grid-cols-6">${c.images.map((src, j) => `
@@ -926,13 +937,16 @@ function bind(route) {
     });
     const drop = $('drop'), inp = $('file');
     if (drop) {
-      drop.addEventListener('click', e => { if (e.target.closest('#sampleLeafBtn')) return; inp.click(); });
-      drop.addEventListener('keydown', e => (e.key==='Enter'||e.key===' ') && inp.click());
+      drop.addEventListener('click', e => { if (e.target.closest('#sampleLeafBtn, #cameraBtn')) return; inp.click(); });
+      drop.addEventListener('keydown', e => { if (e.target !== drop) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); inp.click(); } });
       drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('bg-leaf-100','border-leaf-500'); });
       drop.addEventListener('dragleave', () => drop.classList.remove('bg-leaf-100','border-leaf-500'));
-      drop.addEventListener('drop', e => { e.preventDefault(); e.dataTransfer.files[0] && setFile(e.dataTransfer.files[0]); });
+      drop.addEventListener('drop', e => { e.preventDefault(); const f = e.dataTransfer && e.dataTransfer.files[0]; if (f) setFile(f); });
       inp.addEventListener('change', () => inp.files[0] && setFile(inp.files[0]));
     }
+    const cam = $('cameraInput');
+    $('cameraBtn')?.addEventListener('click', e => { e.stopPropagation(); cam && cam.click(); });
+    cam?.addEventListener('change', () => cam.files[0] && setFile(cam.files[0]));
     $('sampleLeafBtn')?.addEventListener('click', e => {
       e.stopPropagation();
       const c = document.createElement('canvas'); c.width = 224; c.height = 224;
@@ -1040,4 +1054,5 @@ async function initApp() {
   render();
 }
 window.addEventListener('hashchange', () => { S.menu = false; render(); window.scrollTo(0,0); });
-window.addEventListener('load', initApp);
+if (document.readyState === 'complete') initApp();
+else window.addEventListener('load', initApp);

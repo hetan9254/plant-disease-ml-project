@@ -2,8 +2,17 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="theme-color" content="#27743a" />
+  <meta name="color-scheme" content="light" />
+  <meta name="description" content="Detect fruit and vegetable leaf diseases right in your browser. Works on Chrome, Safari, Firefox, Edge and mobile." />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>PlantCare AI – Full-Stack Plant Disease Detection</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/lucide@0.447.0/dist/umd/lucide.min.js"></script>
@@ -62,6 +71,25 @@
 </head>
 <body class="flex min-h-screen flex-col">
   <div id="app" class="flex min-h-screen flex-col"></div>
-  <script src="/static/app.js"></script>
+  <noscript>
+    <div class="compat-notice">PlantCare AI needs JavaScript. Please enable it in your browser settings and reload the page.</div>
+  </noscript>
+  <script>
+    (function () {
+      var supported = false;
+      try {
+        new Function('var o = {a:{b:1}}; return (o?.a?.b ?? 0) + [1].map(function (x) { return x; }).length;')();
+        supported = typeof Promise !== 'undefined' && typeof fetch !== 'undefined' && typeof URLSearchParams !== 'undefined' && !!window.HTMLCanvasElement;
+      } catch (e) { supported = false; }
+      if (!supported) {
+        var app = document.getElementById('app');
+        app.innerHTML = '<div class="compat-notice">Your browser is too old to run PlantCare AI. Please update to the latest Chrome, Safari, Firefox, Edge or Samsung Internet.</div>';
+        return;
+      }
+      var s = document.createElement('script');
+      s.src = '/static/app.js';
+      document.body.appendChild(s);
+    })();
+  </script>
 </body>
 </html>
