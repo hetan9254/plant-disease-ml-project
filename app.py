@@ -28,7 +28,11 @@ from database import (
 from diseases_data import DISEASES, PLANTVILLAGE_META
 
 BASE_DIR = Path(__file__).resolve().parent
-IS_VERCEL = bool(os.environ.get("VERCEL"))
+IS_VERCEL = bool(
+    os.environ.get("VERCEL")
+    or os.environ.get("VERCEL_ENV")
+    or os.environ.get("AWS_LAMBDA_FUNCTION_NAME")
+)
 DEFAULT_DB_PATH = Path("/tmp/plantcare.db") if IS_VERCEL else BASE_DIR / "data" / "plantcare.db"
 MODELS_DIR = Path("/tmp/models") if IS_VERCEL else BASE_DIR / "models"
 SAVED_MODEL_FILE = MODELS_DIR / "plant-care.json"
