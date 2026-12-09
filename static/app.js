@@ -254,11 +254,12 @@ function findDiseaseGuide(plantName, disease, diseaseId) {
     const byId = DISEASES.find(d => d.id === diseaseId);
     if (byId) return byId;
   }
-  return DISEASES.find(d =>
-    d.disease.toLowerCase() === String(disease).toLowerCase() &&
-    d.plant.toLowerCase() === String(plantName).toLowerCase()
-  ) || DISEASES.find(d => d.disease.toLowerCase() === String(disease).toLowerCase());
-}
+  const diseaseKey = String(disease || '').toLowerCase();
+  const plantKey = String(plantName || '').toLowerCase();
+  const exact = DISEASES.find(d => d.disease.toLowerCase() === diseaseKey && d.plant.toLowerCase() === plantKey);
+  if (exact || (plantKey && plantKey !== 'unknown')) return exact || null;
+  return DISEASES.find(d => d.disease.toLowerCase() === diseaseKey) || null;
+  }
 function buildGuidance(plant, disease, isHealthy, guide) {
   if (guide) return { symptoms: guide.symptoms, treatment: guide.treatment, prevention: guide.prevention, diseaseId: guide.id };
   if (isHealthy) {
